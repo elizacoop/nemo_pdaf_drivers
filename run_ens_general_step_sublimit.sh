@@ -98,7 +98,7 @@ for i in $(seq "$START" "$END"); do
         sed -i "s|cn_ocerst_in[[:space:]]*=[[:space:]]*\"[^\"]*\"|cn_ocerst_in = \"${RESTART_IN_STRING}\"|"      "$FILE"
         sed -i "s|cn_icerst_in[[:space:]]*=[[:space:]]*\"[^\"]*\"|cn_icerst_in = \"${RESTART_IN_ICE_STRING}\"|"  "$FILEICE"
 
-        sbatch --parsable myscript_exp03.slurm
+        sbatch --parsable myscript_cirrus.slurm
     )
 
     job_ids+=("$id")

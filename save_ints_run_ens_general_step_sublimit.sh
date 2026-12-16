@@ -6,7 +6,7 @@ FILE="namelist_cfg"
 FILEICE="namelist_ice_cfg"
 START=1   #start is first ens number, end is final number
 END=$9
-BATCH_SIZE=8   # Maximum number of jobs to have in the queue at once
+BATCH_SIZE=2   # Maximum number of jobs to have in the queue at once
 
 #order in main_driver: "$INDIR" "$INSTRING" "$INICESTRNG" "$OUTDIR" "$OUTSTRING" "$OUTICESTRING" "$NXTRNTS" "$START_STRING"
 
@@ -19,7 +19,7 @@ RESTART_IN_DIR=$1
 RESTART_IN_STRING=$2
 RESTART_IN_ICE_STRING=$3
 
-REBUILD_NEMO="/work/n01/n01/elicoo/CRISP_NEMO_PDAF/CRISP_NEMO_PDAF_1/nemo_5.0.2/cfgs/exp-build-notop/rebuild_nemo.exe"
+REBUILD_NEMO="/epccfs/n01/n01/elicoo/CRISP_NEMO_PDAF/CRISP_NEMO_PDAF_1/nemo_5.0.2/cfgs/exp-build-notop/rebuild_nemo.exe"
 
 # Rebuild every restart set found in directory $1 (any *_NNNN.nc group), then delete its pieces to save space
 rebuild_all_in_dir() {
@@ -87,11 +87,17 @@ wait_for_slot() {
     done
 }
 
-# ── Helper: wait for all remaining jobs to finish, then archive init files ────
+
+# ── Helper: wait for all jobs to finish, then rebuild all ensemble members ──
 wait_for_all() {
+
+    echo "Waiting for all ensemble jobs to finish..."
+
+    # First: wait for every job to complete
     for id in "${job_ids[@]}"; do
         while true; do
             state=$(sacct -j "$id" --format=State --noheader 2>/dev/null | tr -d ' ')
+
             if [[ -z "$state" ]] || echo "$state" | grep -qE "RUNNING|PENDING"; then
                 echo "Waiting for job $id..."
                 sleep 60
@@ -100,18 +106,32 @@ wait_for_all() {
             fi
         done
 
-        if sacct -j "$id" --format=State --noheader 2>/dev/null | grep -qE "FAILED|CANCELLED|TIMEOUT"; then
-            echo "ERROR: job $id failed — exiting"
+        # Check for unsuccessful jobs
+        if sacct -j "$id" --format=State --noheader 2>/dev/null | grep -qE "FAILED|CANCELLED|TIMEOUT|OUT_OF_MEMORY|NODE_FAIL"; then
+            echo "ERROR: job $id failed — exiting without rebuilding"
             exit 1
         fi
 
-        echo "Job $id done"
+        echo "Job $id completed successfully"
+    done
+
+    echo "All ensemble jobs completed successfully!"
+    echo "Starting rebuilds for all ensemble members..."
+
+    # Second: rebuild all ensemble members
+    for id in "${job_ids[@]}"; do
 
         dst="${job_dst[$id]}"
-        # this job's INPUT folder so we don't need these for running nowww: the analysis and the pre copy from the previous cycle
+
+        echo "Rebuilding restart files for $dst"
+
         rebuild_all_in_dir "$dst/$RESTART_IN_DIR" || exit 1
+
     done
+
+    echo "All ensemble members successfully rebuilt!"
 }
+
 
 # ── Main submission loop ───────────────────────────────────────────────────────
 job_ids=()
@@ -145,7 +165,7 @@ for i in $(seq "$START" "$END"); do
         sed -i "s|cn_ocerst_in[[:space:]]*=[[:space:]]*\"[^\"]*\"|cn_ocerst_in = \"${RESTART_IN_STRING}\"|"      "$FILE"
         sed -i "s|cn_icerst_in[[:space:]]*=[[:space:]]*\"[^\"]*\"|cn_icerst_in = \"${RESTART_IN_ICE_STRING}\"|"  "$FILEICE"
 
-        sbatch --parsable myscript_short.slurm
+        sbatch --parsable myscript_cirrus_SHORT.slurm
     )
 
     job_ids+=("$id")

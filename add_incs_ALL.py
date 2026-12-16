@@ -15,13 +15,13 @@ def cap_sum_at_one(arr):
     return out
 
 
-folder_root = "/work/n01/n01/elicoo/CRISP_NEMO_PDAF/CRISP_NEMO_PDAF_1/nemo_5.0.2/cfgs/exp-build-notop/"
+folder_root = "/epccfs/n01/n01/elicoo/CRISP_NEMO_PDAF/CRISP_NEMO_PDAF_1/nemo_5.0.2/cfgs/exp-build-notop/"
 
 ens_tot = int(sys.argv[3])
 restart_folder = sys.argv[1]
 restart_string = sys.argv[2]
 
-num_domains = 96
+num_domains = 96 #72 #96
 numcats = 6
 
 

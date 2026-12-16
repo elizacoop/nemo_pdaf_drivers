@@ -2,7 +2,7 @@ import sys, os, calendar
 from datetime import date
 from netCDF4 import Dataset, num2date
 
-OBSFILE = '/work/n01/n01/elicoo/observations/orca1_hicexaice_v2.1.nc'
+OBSFILE = '/epccfs/n01/n01/elicoo/observations/orca1_hicexaice_v2.1.nc'
 STEPS_PER_DAY = 48 #int(os.environ.get('STEPS_PER_DAY', 48))
 
 

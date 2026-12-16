@@ -12,10 +12,10 @@ esac
 echo "START_I=$START_I DO_ASSIM=$DO_ASSIM"
 
 
-TOTAL_STEPS=3
+TOTAL_STEPS=5
  
 OBSFILE='dummy' #NOW SET IN nemo-pdaf config file for each obs type #needed in several places
-MEMBERS=5 #16 #for testing
+MEMBERS=17 #16 #for testing
 
 #Set first pre-assim time step length here (end 2009 - 7th Oct 2010 for us)
 INIT_NXTRNTS=13392 # to END 6th Oct; applyinmg inc at start of 7th 13440
@@ -71,7 +71,12 @@ for ((i=START_I; i<TOTAL_STEPS; i++)); do
 
 	#RUN NEMO ENSEMBLE (NEEDS instring, inicestring, indir, outstring, outicestring, outdir, startstring), NXTRNTS
 	#./run_ens_general_step_sublimit.sh "$INDIR" "$INSTRING" "$INICESTRING" "$OUTDIR" "$OUTSTRING" "$OUTICESTRING" "$NXTRNTS" "$START_STRING" "$MEMBERS"
+	#temporary switch to stop spin-up run hapenning again
+	#if [ "$i" -eq 0 ]; then
+	#	echo "skipping i=0 run (jan to 6th oct) assuming already done"
+	#else
 	"$RUN_SCRIPT" "$INDIR" "$INSTRING" "$INICESTRING" "$OUTDIR" "$OUTSTRING" "$OUTICESTRING" "$NXTRNTS" "$START_STRING" "$MEMBERS"
+	#fi
 	#^^ SHOULD SOMEWHERE PUT IN A STOP IF THE ABOVE FAILS, otherwise will cycle through all the timesteps - DONE
 	#would be good to gather up the output_ice_init files here, or at least move them to the restart_step folder for plotting later
 
@@ -91,12 +96,13 @@ for ((i=START_I; i<TOTAL_STEPS; i++)); do
 
 	source  /epccfs/n01/n01/elicoo/myvenv/bin/activate
 	python add_incs_ALL.py "$OUTDIR" "$OUTLONGSTRING" "$MEMBERS"
+	#python add_incs_directly.py "$OUTDIR" "$OUTLONGSTRING" "$MEMBERS"
 	deactivate
         
 	echo "Increments added"
       else
 	echo "Open loop: no assim or incs added"
-	echo "removing restart files"
+	#echo "removing restart files"
 
       fi
 	#KEEP THIS value of NXTRNTS and START_STRING for the following instring
