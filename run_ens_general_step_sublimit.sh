@@ -84,6 +84,10 @@ for i in $(seq "$START" "$END"); do
 	#run settings
 	sed -i "s/nn_itend\s*=\s*[0-9]*/nn_itend = ${NUM}/" "$FILE" 
 	sed -i "s/nn_date0\s*=\s*[0-9]*/nn_date0 = ${START_DATE}/" "$FILE"
+	#this is i=0 so we want nn_it000 = 1 nn_it000 and nn_rstctl = 0
+	sed -i 's/nn_it000\s*=\s*[0-9]*/nn_it000 = 1/' "$FILE"
+	sed -i 's/nn_rstctl\s*=\s*[0-9]*/nn_rstctl = 0/' "$FILE"
+
 
         # Output settings
         #sed -i "s/nn_itend\s*=\s*[0-9]*/nn_itend = ${NUM}/"                                               "$FILE"

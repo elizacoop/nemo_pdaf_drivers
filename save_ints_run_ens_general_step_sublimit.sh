@@ -8,7 +8,7 @@ START=1   #start is first ens number, end is final number
 END=$9
 BATCH_SIZE=2   # Maximum number of jobs to have in the queue at once
 
-#order in main_driver: "$INDIR" "$INSTRING" "$INICESTRNG" "$OUTDIR" "$OUTSTRING" "$OUTICESTRING" "$NXTRNTS" "$START_STRING"
+#order in main_driver: "$INDIR" "$INSTRING" "$INICESTRNG" "$OUTDIR" "$OUTSTRING" "$OUTICESTRING" "$NXTRNTS" "$START_STRING" "num_ens" "timesteps_since_start"
 
 START_DATE=$8
 NUM=$7
@@ -18,6 +18,13 @@ RESTART_OUT_DIR=$4
 RESTART_IN_DIR=$1
 RESTART_IN_STRING=$2
 RESTART_IN_ICE_STRING=$3
+NUM_STEPS_SINCE_START=${10}
+
+start_step=$((NUM_STEPS_SINCE_START + 1))
+last_step=$((NUM_STEPS_SINCE_START + NUM))
+
+echo "nn_it000=$start_step"
+echo "nn_itend=$last_step"
 
 REBUILD_NEMO="/epccfs/n01/n01/elicoo/CRISP_NEMO_PDAF/CRISP_NEMO_PDAF_1/nemo_5.0.2/cfgs/exp-build-notop/rebuild_nemo.exe"
 
@@ -150,8 +157,11 @@ for i in $(seq "$START" "$END"); do
         mkdir -p "$RESTART_OUT_DIR"
 
         #run settings
-        sed -i "s/nn_itend\s*=\s*[0-9]*/nn_itend = ${NUM}/" "$FILE"
+        sed -i "s/nn_it000\s*=\s*[0-9]*/nn_it000 = ${start_step}/" "$FILE"
+	sed -i "s/nn_itend\s*=\s*[0-9]*/nn_itend = ${last_step}/" "$FILE"
         sed -i "s/nn_date0\s*=\s*[0-9]*/nn_date0 = ${START_DATE}/" "$FILE"
+	#for i>1 we want to let nemo control the restart date (probably)
+	sed -i 's/nn_rstctl\s*=\s*[0-9]*/nn_rstctl = 2/' "$FILE"
 
         # Output settings
         sed -i "s|cn_ocerst_outdir[[:space:]]*=[[:space:]]*\"[^\"]*\"|cn_ocerst_outdir = \"${RESTART_OUT_DIR}\"|" "$FILE"

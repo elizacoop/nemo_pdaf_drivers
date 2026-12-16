@@ -19,8 +19,15 @@ def model_days(d0, d1):
     #                if calendar.isleap(y) and d0 < date(y, 2, 29) <= d1)
     return days
 
+#now we also need number of timesteps from the start (20100101)
+def model_days_from_2010(d):
+    return STEPS_PER_DAY*((d - date(2010, 1, 1)).days)
+
+
 what, n = sys.argv[1], int(sys.argv[2])
 if what == 'steps':      # model steps from obs n to obs n+1
     print(model_days(dates[n], dates[n+1]) * STEPS_PER_DAY)
 elif what == 'start':    # start date string of obs n
     print(dates[n].strftime('%Y%m%d'))
+elif what == 'steps_since_start_2010':
+    print(model_days_from_2010(dates[n]))
